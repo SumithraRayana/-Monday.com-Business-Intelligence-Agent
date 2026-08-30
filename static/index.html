@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse — Founder BI on monday.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<style>
+  :root{
+    --ink:#23273f; --ink-soft:#5b5f74; --paper:#f7f8fd; --card:#ffffff;
+    --line:#e4e6f2; --purple:#6161ff; --green:#00c875; --red:#e2445c; --yellow:#fdab3d;
+    --radius:14px;
+    --body:'Inter',system-ui,sans-serif; --display:'Space Grotesk',sans-serif; --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{font-family:var(--body);background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+
+  /* signature: the board stripe */
+  .stripe{height:5px;display:flex}
+  .stripe span{flex:1}
+  .stripe span:nth-child(1){background:var(--purple)}
+  .stripe span:nth-child(2){background:var(--green)}
+  .stripe span:nth-child(3){background:var(--yellow)}
+  .stripe span:nth-child(4){background:var(--red)}
+
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;gap:14px}
+  .logo{font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:-.02em}
+  .logo em{font-style:normal;color:var(--purple)}
+  .sub{color:var(--ink-soft);font-size:.82rem}
+  #health{margin-left:auto;font-size:.78rem;font-family:var(--mono);color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+  #health .dot{width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+  #health.ok .dot{background:var(--green)} #health.bad .dot{background:var(--red)}
+
+  main{flex:1;overflow-y:auto;padding:26px 0 12px}
+  .col{max-width:820px;margin:0 auto;padding:0 18px;display:flex;flex-direction:column;gap:16px}
+
+  .msg{max-width:88%;line-height:1.55;font-size:.95rem}
+  .msg.user{align-self:flex-end;background:var(--purple);color:#fff;padding:11px 16px;border-radius:var(--radius) var(--radius) 4px var(--radius)}
+  .msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--purple);
+           padding:14px 18px;border-radius:6px var(--radius) var(--radius) 6px;box-shadow:0 1px 3px rgba(35,39,63,.05)}
+  .msg.bot.err{border-left-color:var(--red)}
+  .msg.bot h1,.msg.bot h2,.msg.bot h3{font-family:var(--display);margin:.7em 0 .35em;font-size:1.02rem}
+  .msg.bot p{margin:.45em 0} .msg.bot ul,.msg.bot ol{margin:.45em 0 .45em 1.2em}
+  .msg.bot code{font-family:var(--mono);font-size:.85em;background:var(--paper);padding:1px 5px;border-radius:5px}
+  .msg.bot table{border-collapse:collapse;margin:.6em 0;font-size:.88rem;width:100%}
+  .msg.bot th{font-family:var(--display);text-align:left;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0}
+  .msg.bot td{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;font-family:var(--mono);font-size:.84rem}
+  .msg.bot td:first-child{font-family:var(--body)}
+  .msg.bot blockquote{border-left:3px solid var(--yellow);padding:2px 10px;color:var(--ink-soft);margin:.5em 0;font-size:.88rem}
+
+  .hello{align-self:stretch;text-align:center;padding:34px 12px 8px}
+  .hello h1{font-family:var(--display);font-size:1.7rem;letter-spacing:-.02em}
+  .hello p{color:var(--ink-soft);margin-top:8px;font-size:.92rem}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+  .chip{border:none;cursor:pointer;font-family:var(--body);font-size:.82rem;font-weight:500;color:#fff;
+        padding:8px 14px;border-radius:999px;transition:transform .12s}
+  .chip:hover,.chip:focus-visible{transform:translateY(-2px)}
+  .chip:focus-visible{outline:2px solid var(--ink)}
+  .chip.c1{background:var(--purple)} .chip.c2{background:var(--green)} .chip.c3{background:var(--yellow);color:var(--ink)} .chip.c4{background:var(--red)}
+
+  .typing{align-self:flex-start;display:flex;gap:5px;padding:14px 18px}
+  .typing i{width:8px;height:8px;border-radius:50%;background:var(--purple);animation:b 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s;background:var(--green)} .typing i:nth-child(3){animation-delay:.3s;background:var(--yellow)}
+  @keyframes b{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+  @media (prefers-reduced-motion:reduce){.typing i{animation:none}.chip:hover{transform:none}}
+
+  footer{background:var(--card);border-top:1px solid var(--line);padding:14px 18px}
+  form{max-width:820px;margin:0 auto;display:flex;gap:10px}
+  input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;font:inherit;background:var(--paper)}
+  input:focus{outline:none;border-color:var(--purple)}
+  button.send{background:var(--ink);color:#fff;border:none;border-radius:12px;padding:0 22px;font-family:var(--display);
+              font-weight:700;cursor:pointer;font-size:.95rem}
+  button.send:disabled{opacity:.45;cursor:default}
+  button.send:focus-visible,input:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+<header>
+  <div>
+    <div class="logo"><em>▮▮</em> Pulse</div>
+    <div class="sub">Founder BI over your monday.com boards</div>
+  </div>
+  <div id="health" title="Connection status"><span class="dot"></span><span id="healthText">checking…</span></div>
+</header>
+
+<main><div class="col" id="chat">
+  <div class="hello" id="hello">
+    <h1>Ask your boards anything.</h1>
+    <p>Pulse reads your Deals and Work Orders boards live, cleans the mess, and answers like an analyst — caveats included.</p>
+    <div class="chips">
+      <button class="chip c1" data-q="How's our pipeline looking for the energy sector this quarter?">Energy pipeline this quarter</button>
+      <button class="chip c2" data-q="What's our win rate, and which sector converts best?">Win rate by sector</button>
+      <button class="chip c3" data-q="Which work orders are overdue or at risk right now?">Overdue work orders</button>
+      <button class="chip c4" data-q="Which closed-won clients don't have a work order yet?">Won deals missing delivery</button>
+      <button class="chip c1" data-q="Prepare a leadership update for this month.">Leadership update</button>
+    </div>
+  </div>
+</div></main>
+
+<footer>
+  <form id="form">
+    <input id="input" placeholder="e.g. Top 5 open deals by value…" autocomplete="off" aria-label="Ask a question" />
+    <button class="send" id="send" type="submit">Ask</button>
+  </form>
+</footer>
+
+<script>
+const chat = document.getElementById('chat');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+const send  = document.getElementById('send');
+const sessionId = crypto.randomUUID().replace(/-/g,'');
+let busy = false;
+
+fetch('/api/health').then(r=>r.json()).then(h=>{
+  const el = document.getElementById('health');
+  el.classList.add(h.ok ? 'ok' : 'bad');
+  document.getElementById('healthText').textContent = h.ok ? 'connected' : 'check config';
+}).catch(()=>{ document.getElementById('health').classList.add('bad');
+  document.getElementById('healthText').textContent='offline'; });
+
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{ input.value=c.dataset.q; form.requestSubmit(); }));
+
+function add(role, html, err){
+  const d = document.createElement('div');
+  d.className = 'msg ' + role + (err ? ' err' : '');
+  if (role === 'bot') d.innerHTML = html; else d.textContent = html;
+  chat.appendChild(d);
+  d.scrollIntoView({behavior:'smooth', block:'end'});
+  return d;
+}
+
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const q = input.value.trim();
+  if (!q || busy) return;
+  document.getElementById('hello')?.remove();
+  add('user', q);
+  input.value=''; busy = true; send.disabled = true;
+  const t = document.createElement('div'); t.className='typing'; t.innerHTML='<i></i><i></i><i></i>';
+  chat.appendChild(t); t.scrollIntoView({block:'end'});
+  try{
+    const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({session_id: sessionId, message: q})});
+    const data = await res.json();
+    t.remove();
+    add('bot', marked.parse(data.reply || 'No reply.'), !res.ok);
+  }catch(err){
+    t.remove();
+    add('bot', 'The server didn\'t respond — is the backend running and configured? (' + err + ')', true);
+  }finally{ busy=false; send.disabled=false; input.focus(); }
+});
+input.focus();
+</script>
+</body>
+</html>
